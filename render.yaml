@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: courses-django
+    env: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application"
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_ALLOWED_HOSTS
+        fromService:
+          type: web
+          name: courses-django
+          property: host

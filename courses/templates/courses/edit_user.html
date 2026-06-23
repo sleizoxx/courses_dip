@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="form-panel">
+    <div class="page-head">
+        <div>
+            <h1>Редактировать сотрудника</h1>
+            <p class="page-subtitle">Измените роль и уровень английского для пользователя {{ user_obj.username }}.</p>
+        </div>
+        <a href="{% url 'users_list' %}" class="btn-pill btn-soft">К списку пользователей</a>
+    </div>
+
+    <form method="post" class="row g-3">
+        {% csrf_token %}
+
+        <div class="col-md-6">
+            <label class="form-label">Роль</label>
+            <select name="role" class="form-select">
+                <option value="student" {% if profile.role == "student" %}selected{% endif %}>Сотрудник</option>
+                <option value="teacher" {% if profile.role == "teacher" %}selected{% endif %}>Наставник</option>
+            </select>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Уровень английского</label>
+            <select name="english_level" class="form-select">
+                <option value="A0" {% if profile.english_level == "A0" %}selected{% endif %}>A0</option>
+                <option value="A1" {% if profile.english_level == "A1" %}selected{% endif %}>A1</option>
+                <option value="A2" {% if profile.english_level == "A2" %}selected{% endif %}>A2</option>
+                <option value="B1" {% if profile.english_level == "B1" %}selected{% endif %}>B1</option>
+                <option value="B2" {% if profile.english_level == "B2" %}selected{% endif %}>B2</option>
+                <option value="C1" {% if profile.english_level == "C1" %}selected{% endif %}>C1</option>
+            </select>
+        </div>
+
+        <div class="col-12 d-flex gap-2 flex-wrap">
+            <button class="btn-pill btn-brand">Сохранить</button>
+            <a href="{% url 'users_list' %}" class="btn-pill btn-soft">Отмена</a>
+        </div>
+    </form>
+</section>
+
+{% endblock %}

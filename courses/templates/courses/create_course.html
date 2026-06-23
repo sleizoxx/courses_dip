@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="form-panel">
+    <div class="page-head">
+        <div>
+            <h1>Создать курс</h1>
+            <p class="page-subtitle">Заполните название, описание и при желании добавьте обложку для курса английского.</p>
+        </div>
+        <a href="{% url 'teacher_courses_list' %}" class="btn-pill btn-soft">К списку курсов</a>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="row g-3">
+        {% csrf_token %}
+
+        <div class="col-12">
+            <input name="title" placeholder="Название курса" class="form-control" value="{{ title|default:'' }}">
+        </div>
+        <div class="col-12">
+            <textarea name="description" placeholder="Описание курса" class="form-control" rows="6">{{ description|default:'' }}</textarea>
+        </div>
+        <div class="col-12">
+            <input type="file" name="image" class="form-control">
+        </div>
+        <div class="col-12 d-flex gap-2 flex-wrap">
+            <button class="btn-pill btn-brand">Создать</button>
+            <a href="{% url 'teacher_courses_list' %}" class="btn-pill btn-soft">Отмена</a>
+        </div>
+    </form>
+</section>
+
+{% endblock %}

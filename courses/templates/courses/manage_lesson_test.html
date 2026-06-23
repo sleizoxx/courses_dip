@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="form-panel mb-4">
+    <div class="page-head">
+        <div>
+            <h1>Тест к уроку</h1>
+            <p class="page-subtitle">Настройте параметры теста и добавьте вопросы для урока «{{ lesson.title }}».</p>
+        </div>
+        <a href="{% url 'lesson_detail' lesson.id %}" class="btn-pill btn-soft">Назад к уроку</a>
+    </div>
+
+    <form method="post" class="row g-3">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_test">
+
+        <div class="col-md-8">
+            <input name="title" class="form-control" value="{{ test.title }}" placeholder="Название теста">
+        </div>
+        <div class="col-md-4">
+            <input name="pass_percent" type="number" min="1" max="100" class="form-control" value="{{ test.pass_percent }}" placeholder="Проходной процент">
+        </div>
+        <div class="col-12 d-flex gap-2 flex-wrap">
+            <button class="btn-pill btn-brand">Сохранить настройки</button>
+        </div>
+    </form>
+</section>
+
+<section class="form-panel mb-4">
+    <div class="page-head">
+        <div>
+            <h2>Добавить вопрос</h2>
+            <p class="page-subtitle">Для каждого вопроса укажите четыре варианта ответа и выберите правильный.</p>
+        </div>
+    </div>
+
+    <form method="post" class="row g-3">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_question">
+
+        <div class="col-12">
+            <textarea name="question_text" class="form-control" rows="3" placeholder="Текст вопроса"></textarea>
+        </div>
+        <div class="col-md-6">
+            <input name="option_1" class="form-control" placeholder="Вариант 1">
+        </div>
+        <div class="col-md-6">
+            <input name="option_2" class="form-control" placeholder="Вариант 2">
+        </div>
+        <div class="col-md-6">
+            <input name="option_3" class="form-control" placeholder="Вариант 3">
+        </div>
+        <div class="col-md-6">
+            <input name="option_4" class="form-control" placeholder="Вариант 4">
+        </div>
+        <div class="col-md-4">
+            <select name="correct_option" class="form-select">
+                <option value="1">Правильный ответ: 1</option>
+                <option value="2">Правильный ответ: 2</option>
+                <option value="3">Правильный ответ: 3</option>
+                <option value="4">Правильный ответ: 4</option>
+            </select>
+        </div>
+        <div class="col-12 d-flex gap-2 flex-wrap">
+            <button class="btn-pill btn-brand">Добавить вопрос</button>
+        </div>
+    </form>
+</section>
+
+<section class="content-panel">
+    <div class="page-head">
+        <div>
+            <h2>Вопросы теста</h2>
+            <p class="page-subtitle">Сейчас в тесте {{ questions|length }} вопросов.</p>
+        </div>
+    </div>
+
+    <div class="lesson-list">
+        {% for question in questions %}
+            <div class="lesson-card">
+                <div>
+                    <strong>{{ question.order }}. {{ question.text }}</strong>
+                    <div class="mt-2">
+                        {% for option in question.options.all %}
+                            <div class="muted-copy">
+                                {% if option.is_correct %}✓{% else %}-{% endif %} {{ option.text }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <form method="post" class="m-0">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_question">
+                    <input type="hidden" name="question_id" value="{{ question.id }}">
+                    <button class="btn-pill btn-danger">Удалить</button>
+                </form>
+            </div>
+        {% empty %}
+            <div class="muted-copy">Вопросов пока нет. Добавьте первый вопрос выше.</div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

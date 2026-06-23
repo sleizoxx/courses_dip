@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="hero-panel">
+    <div class="auth-layout">
+        <div class="auth-aside">
+            <h2>Вход в личный кабинет</h2>
+            <p class="mb-0">
+                Открывайте курсы английского, занимайтесь в удобном темпе и готовьтесь к общению с иностранными клиентами.
+            </p>
+        </div>
+
+        <div class="auth-box">
+            <div class="auth-card">
+                <h2 class="mb-4 text-center">Вход</h2>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                        <div class="alert alert-danger">Неверный логин или пароль.</div>
+                    {% endif %}
+
+                    <input type="text" name="username" placeholder="Логин" class="form-control mb-3">
+                    <input type="password" name="password" placeholder="Пароль" class="form-control mb-3">
+
+                    <button class="btn-pill btn-brand w-100">Войти</button>
+                </form>
+
+                <p class="mt-3 mb-0 text-center">
+                    Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

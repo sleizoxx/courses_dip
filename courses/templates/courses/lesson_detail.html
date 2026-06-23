@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="content-panel">
+    <div class="page-head">
+        <div>
+            <h1>{{ lesson.title }}</h1>
+            <p class="page-subtitle">Курс: {{ lesson.course.title }}</p>
+        </div>
+        <a href="{% url 'course_detail' lesson.course.id %}" class="btn-pill btn-soft">Назад к курсу</a>
+    </div>
+
+    <div class="info-panel mb-4">
+        <div style="white-space: pre-line;">{{ lesson.content }}</div>
+    </div>
+
+    {% if test %}
+        <section class="info-panel mb-4">
+            <div class="page-head mb-3">
+                <div>
+                    <h2>Тест по уроку</h2>
+                    <p class="page-subtitle">
+                        После изучения материала пройдите тест, чтобы закрепить урок.
+                        Проходной балл: {{ test.pass_percent }}%.
+                    </p>
+                </div>
+                {% if is_course_teacher %}
+                    <a href="{% url 'manage_lesson_test' lesson.id %}" class="btn-pill btn-soft">Настроить тест</a>
+                {% endif %}
+            </div>
+
+            {% if latest_attempt %}
+                <div class="badge-soft mb-3">
+                    Последняя попытка: {{ latest_attempt.score }} / {{ latest_attempt.total_questions }}
+                </div>
+            {% endif %}
+
+            <div class="action-row">
+                <a href="{% url 'take_lesson_test' lesson.id %}" class="btn-pill btn-brand">
+                    {% if latest_attempt %}Пройти ещё раз{% else %}Пройти тест{% endif %}
+                </a>
+            </div>
+        </section>
+    {% elif is_course_teacher %}
+        <section class="info-panel mb-4">
+            <div class="page-head mb-0">
+                <div>
+                    <h2>Проверка знаний</h2>
+                    <p class="page-subtitle">У этого урока пока нет теста. Его можно добавить отдельно и затем заняться наполнением.</p>
+                </div>
+                <a href="{% url 'manage_lesson_test' lesson.id %}" class="btn-pill btn-soft">Добавить тест</a>
+            </div>
+        </section>
+    {% endif %}
+
+    <div class="action-row">
+        {% if is_completed %}
+            <span class="badge-soft">Урок уже пройден</span>
+        {% else %}
+            {% if test and not is_course_teacher %}
+                <a href="{% url 'take_lesson_test' lesson.id %}" class="btn-pill btn-brand">Перейти к тесту</a>
+            {% else %}
+                <form method="post" action="{% url 'complete_lesson' lesson.id %}" class="m-0">
+                    {% csrf_token %}
+                    <button class="btn-pill btn-brand">Пройти урок</button>
+                </form>
+            {% endif %}
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}

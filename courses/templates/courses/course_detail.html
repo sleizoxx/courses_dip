@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="content-panel">
+    <div class="page-head">
+        <div>
+            <h1>{{ course.title }}</h1>
+            <p class="page-subtitle">{{ course.description }}</p>
+        </div>
+        {% if is_course_teacher %}
+            <div class="action-row">
+                <a href="{% url 'add_lesson' course.id %}" class="btn-pill btn-brand">Добавить урок</a>
+                <a href="{% url 'edit_course' course.id %}" class="btn-pill btn-brand">Редактировать курс</a>
+                <form method="post" action="{% url 'delete_course' course.id %}" class="m-0">
+                    {% csrf_token %}
+                    <button class="btn-pill btn-danger" onclick="return confirm('Удалить этот курс?');">Удалить курс</button>
+                </form>
+                <a href="{% url 'teacher_courses_list' %}" class="btn-pill btn-soft">К моим курсам</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="badge-soft mb-4">Прогресс: {{ completed_lessons }} / {{ total_lessons }} уроков</div>
+
+    <div class="lesson-list">
+        {% for lesson in lessons %}
+            <div class="lesson-card">
+                <div>
+                    <strong>{{ lesson.title }}</strong>
+                    {% if lesson.has_test %}
+                        <div class="muted-copy mt-2">Есть тест по уроку</div>
+                    {% endif %}
+                    {% if lesson.is_completed %}
+                        <div class="badge-soft mt-2">Пройдено</div>
+                    {% endif %}
+                </div>
+
+                <div class="action-row">
+                    <a href="{% url 'lesson_detail' lesson.id %}" class="btn-pill btn-brand">
+                        {% if is_course_teacher %}Открыть{% else %}Перейти{% endif %}
+                    </a>
+                    {% if is_course_teacher %}
+                        <a href="{% url 'edit_lesson' lesson.id %}" class="btn-pill btn-soft">Редактировать</a>
+                        <form method="post" action="{% url 'delete_lesson' lesson.id %}" class="m-0">
+                            {% csrf_token %}
+                            <button class="btn-pill btn-danger" onclick="return confirm('Удалить этот урок?');">Удалить</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <div class="muted-copy">Уроки пока не добавлены.</div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

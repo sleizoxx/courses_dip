@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="table-panel">
+    <div class="page-head">
+        <div>
+            <h1>Пользователи</h1>
+            <p class="page-subtitle">Список всех зарегистрированных пользователей платформы.</p>
+        </div>
+    </div>
+
+    <table class="list-table">
+        <thead>
+            <tr>
+                <th>Логин</th>
+                <th>Имя</th>
+                <th>Фамилия</th>
+                <th>Роль</th>
+                <th>Уровень</th>
+                <th>Возраст</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+                <tr>
+                    <td data-label="Логин"><strong>{{ user.username }}</strong></td>
+                    <td data-label="Имя">{{ user.first_name }}</td>
+                    <td data-label="Фамилия">{{ user.last_name }}</td>
+                    <td data-label="Роль">{{ user.profile.get_role_display }}</td>
+                    <td data-label="Уровень">{{ user.profile.english_level }}</td>
+                    <td data-label="Возраст">{{ user.profile.age|default:"-" }}</td>
+                    <td data-label="Действия">
+                        <div class="action-row">
+                            <a href="{% url 'edit_user' user.id %}" class="btn-pill btn-soft">Редактировать</a>
+                            {% if user != request.user %}
+                                <form method="post" action="{% url 'delete_user' user.id %}" class="m-0">
+                                    {% csrf_token %}
+                                    <button class="btn-pill btn-danger" onclick="return confirm('Удалить пользователя {{ user.username }}?');">
+                                        Удалить
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="7" class="muted-copy">Пользователей пока нет.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+{% endblock %}

@@ -1,0 +1,231 @@
+<div class="col-12">
+    <label class="toggle-card">
+        <span>
+            <strong class="d-block mb-1">Добавить тест</strong>
+            <span class="muted-copy">После включения снизу откроются блоки для создания теста.</span>
+        </span>
+        <span class="toggle-switch">
+            <input type="checkbox" name="add_test" id="add-test-toggle" {% if test_draft.enabled %}checked{% endif %}>
+            <span class="toggle-slider"></span>
+        </span>
+    </label>
+</div>
+
+<div
+    class="col-12 lesson-test-builder"
+    id="lesson-test-builder"
+    {% if not test_draft.enabled %}hidden{% endif %}
+>
+    <section class="test-builder-shell">
+        <div class="test-hero-block">
+            <div class="test-hero-copy">
+                <div class="question-card-kicker">Проверка знаний</div>
+                <h2 class="mb-2">Настройка теста</h2>
+                <p class="page-subtitle mb-0">Заполните параметры теста и соберите вопросы в отдельных блоках.</p>
+            </div>
+            <div class="test-hero-actions">
+                <button type="button" class="btn-pill btn-soft" id="add-question-button">Добавить вопрос</button>
+            </div>
+        </div>
+
+        <div class="test-meta-block">
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label">Название теста</label>
+                    <input
+                        name="test_title"
+                        class="form-control"
+                        value="{{ test_draft.title }}"
+                        placeholder="Название теста"
+                    >
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Проходной балл, %</label>
+                    <input
+                        name="test_pass_percent"
+                        type="number"
+                        min="1"
+                        max="100"
+                        class="form-control"
+                        value="{{ test_draft.pass_percent }}"
+                        placeholder="Проходной процент"
+                    >
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section-block">
+            <div>
+                <div class="question-card-kicker">Структура теста</div>
+                <h3 class="section-title mb-0">Вопросы</h3>
+            </div>
+        </div>
+
+        <div class="question-grid" id="question-stack">
+            {% for question in test_draft.questions %}
+                <div class="question-card" data-question-card>
+                    <div class="question-card-head">
+                        <div>
+                            <div class="question-card-kicker">Вопрос <span data-question-number>{{ forloop.counter }}</span></div>
+                            <strong class="question-card-title">Блок вопроса</strong>
+                        </div>
+                        <button type="button" class="btn-pill btn-danger question-remove-button" data-remove-question>Удалить</button>
+                    </div>
+
+                    <div class="question-section">
+                        <label class="form-label">Текст вопроса</label>
+                        <textarea
+                            name="question_text[]"
+                            class="form-control"
+                            rows="3"
+                            placeholder="Текст вопроса"
+                        >{{ question.text }}</textarea>
+                    </div>
+
+                    <div class="answer-grid">
+                        <div class="answer-card">
+                            <label class="form-label">Вариант ответа 1</label>
+                            <input name="option_1[]" class="form-control" value="{{ question.options.0 }}" placeholder="Вариант 1">
+                        </div>
+                        <div class="answer-card">
+                            <label class="form-label">Вариант ответа 2</label>
+                            <input name="option_2[]" class="form-control" value="{{ question.options.1 }}" placeholder="Вариант 2">
+                        </div>
+                        <div class="answer-card">
+                            <label class="form-label">Вариант ответа 3</label>
+                            <input name="option_3[]" class="form-control" value="{{ question.options.2 }}" placeholder="Вариант 3">
+                        </div>
+                        <div class="answer-card">
+                            <label class="form-label">Вариант ответа 4</label>
+                            <input name="option_4[]" class="form-control" value="{{ question.options.3 }}" placeholder="Вариант 4">
+                        </div>
+                    </div>
+
+                    <div class="question-section">
+                        <label class="form-label">Правильный ответ</label>
+                        <select name="correct_option[]" class="form-select">
+                            <option value="1" {% if question.correct_option == '1' %}selected{% endif %}>Правильный ответ: 1</option>
+                            <option value="2" {% if question.correct_option == '2' %}selected{% endif %}>Правильный ответ: 2</option>
+                            <option value="3" {% if question.correct_option == '3' %}selected{% endif %}>Правильный ответ: 3</option>
+                            <option value="4" {% if question.correct_option == '4' %}selected{% endif %}>Правильный ответ: 4</option>
+                        </select>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <template id="question-card-template">
+        <div class="question-card" data-question-card>
+            <div class="question-card-head">
+                <div>
+                    <div class="question-card-kicker">Вопрос <span data-question-number></span></div>
+                    <strong class="question-card-title">Блок вопроса</strong>
+                </div>
+                <button type="button" class="btn-pill btn-danger question-remove-button" data-remove-question>Удалить</button>
+            </div>
+
+            <div class="question-section">
+                <label class="form-label">Текст вопроса</label>
+                <textarea name="question_text[]" class="form-control" rows="3" placeholder="Текст вопроса"></textarea>
+            </div>
+
+            <div class="answer-grid">
+                <div class="answer-card">
+                    <label class="form-label">Вариант ответа 1</label>
+                    <input name="option_1[]" class="form-control" placeholder="Вариант 1">
+                </div>
+                <div class="answer-card">
+                    <label class="form-label">Вариант ответа 2</label>
+                    <input name="option_2[]" class="form-control" placeholder="Вариант 2">
+                </div>
+                <div class="answer-card">
+                    <label class="form-label">Вариант ответа 3</label>
+                    <input name="option_3[]" class="form-control" placeholder="Вариант 3">
+                </div>
+                <div class="answer-card">
+                    <label class="form-label">Вариант ответа 4</label>
+                    <input name="option_4[]" class="form-control" placeholder="Вариант 4">
+                </div>
+            </div>
+
+            <div class="question-section">
+                <label class="form-label">Правильный ответ</label>
+                <select name="correct_option[]" class="form-select">
+                    <option value="1">Правильный ответ: 1</option>
+                    <option value="2">Правильный ответ: 2</option>
+                    <option value="3">Правильный ответ: 3</option>
+                    <option value="4">Правильный ответ: 4</option>
+                </select>
+            </div>
+        </div>
+    </template>
+
+    <script>
+        (() => {
+            const toggle = document.getElementById('add-test-toggle');
+            const builder = document.getElementById('lesson-test-builder');
+            const stack = document.getElementById('question-stack');
+            const addButton = document.getElementById('add-question-button');
+            const template = document.getElementById('question-card-template');
+
+            if (!toggle || !builder || !stack || !addButton || !template) {
+                return;
+            }
+
+            const renumberQuestions = () => {
+                const cards = stack.querySelectorAll('[data-question-card]');
+                cards.forEach((card, index) => {
+                    const number = card.querySelector('[data-question-number]');
+                    if (number) {
+                        number.textContent = index + 1;
+                    }
+                });
+            };
+
+            const ensureAtLeastOneQuestion = () => {
+                if (!stack.querySelector('[data-question-card]')) {
+                    stack.appendChild(template.content.cloneNode(true));
+                    renumberQuestions();
+                }
+            };
+
+            const syncBuilderState = () => {
+                builder.hidden = !toggle.checked;
+                if (toggle.checked) {
+                    ensureAtLeastOneQuestion();
+                }
+            };
+
+            addButton.addEventListener('click', () => {
+                stack.appendChild(template.content.cloneNode(true));
+                renumberQuestions();
+            });
+
+            stack.addEventListener('click', (event) => {
+                const removeButton = event.target.closest('[data-remove-question]');
+                if (!removeButton) {
+                    return;
+                }
+
+                const cards = stack.querySelectorAll('[data-question-card]');
+                if (cards.length === 1) {
+                    cards[0].querySelectorAll('textarea, input').forEach((field) => {
+                        field.value = '';
+                    });
+                    cards[0].querySelectorAll('select').forEach((field) => {
+                        field.value = '1';
+                    });
+                    return;
+                }
+
+                removeButton.closest('[data-question-card]').remove();
+                renumberQuestions();
+            });
+
+            toggle.addEventListener('change', syncBuilderState);
+            renumberQuestions();
+            syncBuilderState();
+        })();
+    </script>
+</div>

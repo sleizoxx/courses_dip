@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="content-panel">
+    <div class="page-head">
+        <div>
+            <h1>{{ test.title }}</h1>
+            <p class="page-subtitle">Урок: {{ lesson.title }}. Для успешного прохождения нужно набрать не менее {{ test.pass_percent }}%.</p>
+        </div>
+        <a href="{% url 'lesson_detail' lesson.id %}" class="btn-pill btn-soft">Назад к уроку</a>
+    </div>
+
+    {% if latest_attempt and not submitted %}
+        <div class="badge-soft mb-4">
+            Последняя попытка: {{ latest_attempt.score }} / {{ latest_attempt.total_questions }}
+        </div>
+    {% endif %}
+
+    {% if submitted %}
+        <section class="info-panel mb-4">
+            <h2>{% if passed %}Тест пройден{% else %}Тест не пройден{% endif %}</h2>
+            <p class="page-subtitle">
+                Результат: {{ score }} из {{ total_questions }}.
+                {% if passed %}
+                    Урок отмечен как пройденный.
+                {% else %}
+                    Можно вернуться и пройти тест ещё раз.
+                {% endif %}
+            </p>
+            <div class="action-row">
+                <a href="{% url 'lesson_detail' lesson.id %}" class="btn-pill btn-brand">Вернуться к уроку</a>
+                {% if not passed %}
+                    <a href="{% url 'take_lesson_test' lesson.id %}" class="btn-pill btn-soft">Попробовать снова</a>
+                {% endif %}
+            </div>
+        </section>
+    {% else %}
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="lesson-list">
+                {% for question in questions %}
+                    <section class="info-panel">
+                        <strong>{{ forloop.counter }}. {{ question.text }}</strong>
+                        <div class="mt-3 d-grid gap-2">
+                            {% for option in question.options.all %}
+                                <label class="d-flex align-items-start gap-2">
+                                    <input type="radio" name="question_{{ question.id }}" value="{{ option.id }}">
+                                    <span>{{ option.text }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endfor %}
+            </div>
+
+            <div class="action-row mt-4">
+                <button class="btn-pill btn-brand">Отправить ответы</button>
+            </div>
+        </form>
+    {% endif %}
+</section>
+
+{% endblock %}

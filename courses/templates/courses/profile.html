@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-head">
+    <div>
+        <h1>Мой профиль</h1>
+        <p class="page-subtitle">Управляйте данными, отслеживайте прогресс по английскому и держите под рукой все назначенные курсы.</p>
+    </div>
+    <div class="action-row">
+        <a href="{% url 'edit_profile' %}" class="btn-pill btn-brand">Редактировать профиль</a>
+        {% if is_teacher %}
+            <a href="{% url 'teacher_courses_list' %}" class="btn-pill btn-soft">Мои курсы</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="profile-layout mb-4">
+    <section class="info-panel">
+        <div class="d-flex flex-column align-items-center align-items-md-start gap-4">
+            <div class="profile-avatar">
+                {% if profile.photo %}
+                    <img src="{{ profile.photo.url }}" alt="Фото профиля">
+                {% else %}
+                    <div class="profile-fallback">{{ request.user.first_name|default:request.user.username|slice:":1"|upper }}</div>
+                {% endif %}
+            </div>
+
+            <div>
+                <h2 class="mb-1">{{ request.user.first_name }} {{ request.user.last_name }}</h2>
+                <div class="muted-copy">@{{ request.user.username }}</div>
+            </div>
+
+            <div class="profile-stats w-100">
+                <div class="profile-stat">
+                    <span>Возраст</span>
+                    <strong>{{ profile.age|default:"Не указан" }}</strong>
+                </div>
+                <div class="profile-stat">
+                    <span>Уровень английского</span>
+                    <strong>{{ profile.english_level }}</strong>
+                </div>
+                <div class="profile-stat">
+                    <span>Роль</span>
+                    <strong>{{ profile.get_role_display }}</strong>
+                </div>
+                <div class="profile-stat">
+                    <span>Количество курсов</span>
+                    <strong>{{ enrollments|length }}</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-stack">
+        <section class="content-panel">
+            <div class="page-head">
+                <div>
+                    <h2>Мои курсы</h2>
+                    <p class="page-subtitle">Все курсы английского, которые уже доступны в вашем кабинете.</p>
+                </div>
+            </div>
+
+            <div class="course-grid">
+                {% for enrollment in enrollments %}
+                    <article class="course-card">
+                        <div class="course-card-media">
+                            {% if enrollment.course.image %}
+                                <img src="{{ enrollment.course.image.url }}" alt="{{ enrollment.course.title }}">
+                            {% endif %}
+                        </div>
+                        <div class="course-card-body">
+                            <h3 class="course-card-title">{{ enrollment.course.title }}</h3>
+                            <p class="course-card-text mb-0">{{ enrollment.course.description|truncatechars:110 }}</p>
+                            <div class="action-row">
+                                <a href="{% url 'course_detail' enrollment.course.id %}" class="btn-pill btn-brand">Открыть курс</a>
+                            </div>
+                        </div>
+                    </article>
+                {% empty %}
+                    <div class="muted-copy">У вас пока нет подключённых курсов.</div>
+                {% endfor %}
+            </div>
+        </section>
+
+        {% if is_teacher %}
+            <section class="content-panel">
+                <div class="page-head">
+                    <div>
+                        <h2>Созданные курсы</h2>
+                        <p class="page-subtitle">Курсы, которые вы ведёте как преподаватель или внутренний наставник.</p>
+                    </div>
+                    <div class="action-row">
+                        <a href="{% url 'teacher_courses_list' %}" class="btn-pill btn-soft">Весь список</a>
+                    </div>
+                </div>
+
+                <div class="course-grid">
+                    {% for course in teacher_courses %}
+                        <article class="course-card">
+                            <div class="course-card-media">
+                                {% if course.image %}
+                                    <img src="{{ course.image.url }}" alt="{{ course.title }}">
+                                {% endif %}
+                            </div>
+                            <div class="course-card-body">
+                                <h3 class="course-card-title">{{ course.title }}</h3>
+                                <p class="course-card-text mb-0">{{ course.description|truncatechars:110 }}</p>
+                                <div class="action-row">
+                                    <a href="{% url 'course_detail' course.id %}" class="btn-pill btn-brand">Открыть</a>
+                                    <a href="{% url 'edit_course' course.id %}" class="btn-pill btn-soft">Редактировать</a>
+                                </div>
+                            </div>
+                        </article>
+                    {% empty %}
+                        <div class="muted-copy">Вы ещё не создали курсы.</div>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

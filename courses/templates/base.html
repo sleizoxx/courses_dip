@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>РесурсПлюс English</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'courses/style.css' %}">
+</head>
+<body>
+    <div class="site-shell">
+        <nav class="site-nav d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <a href="{% url 'courses' %}" class="brand-link d-flex align-items-center gap-2 text-decoration-none">
+                <div class="brand-mark">RP</div>
+                <div class="brand-copy">
+                    <strong class="d-block">РесурсПлюс</strong>
+                    <small>Курсы для менеджеров</small>
+                </div>
+            </a>
+
+            <div class="nav-links d-flex flex-wrap align-items-center gap-1">
+                <a href="{% url 'courses' %}" class="nav-link-soft">Курсы</a>
+                {% if user.is_authenticated and is_teacher %}
+                    <a href="{% url 'teacher_courses_list' %}" class="nav-link-soft">Управление курсами</a>
+                    <a href="{% url 'users_list' %}" class="nav-link-soft">Сотрудники</a>
+                {% endif %}
+                <a href="{% url 'contacts' %}" class="nav-link-soft">О нас</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'profile' %}" class="nav-link-soft">Профиль</a>
+                {% endif %}
+            </div>
+
+            <div class="nav-actions d-flex flex-wrap align-items-center gap-2">
+                {% if user.is_authenticated %}
+                    <form action="/accounts/logout/" method="post" class="m-0">
+                        {% csrf_token %}
+                        <button class="btn-pill btn-soft">Выйти</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn-pill btn-soft">Вход</a>
+                    <a href="{% url 'register' %}" class="btn-pill btn-brand">Регистрация</a>
+                {% endif %}
+            </div>
+        </nav>
+
+        <main class="py-4">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="footer-panel d-flex flex-wrap justify-content-between gap-3 align-items-start">
+            <div>
+                <strong class="d-block fs-5">Учебный портал ООО «РесурсПлюс»</strong>
+                <p>Демонстрационный проект для условного обучения менеджеров английскому языку.</p>
+            </div>
+            <div>
+                <p>Тел.: 8 (999) 555-30-50</p>
+                <p>E-mail: english@resourceplus.ru</p>
+                <p><a href="{% url 'contacts' %}" class="footer-link">Страница контактов</a></p>
+                <p>ООО «РесурсПлюс»</p>
+            </div>
+        </footer>
+    </div>
+
+</body>
+</html>

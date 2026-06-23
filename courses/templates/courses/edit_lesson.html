@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="form-panel">
+    <div class="page-head">
+        <div>
+            <h1>Редактировать урок</h1>
+            <p class="page-subtitle">Обновите содержимое урока в курсе «{{ lesson.course.title }}».</p>
+        </div>
+        <a href="{% url 'course_detail' lesson.course.id %}" class="btn-pill btn-soft">Назад к курсу</a>
+    </div>
+
+    <form method="post" class="row g-3">
+        {% csrf_token %}
+
+        {% if error %}
+            <div class="col-12">
+                <div class="alert alert-danger mb-0">{{ error }}</div>
+            </div>
+        {% endif %}
+
+        <div class="col-12">
+            <input name="title" value="{{ lesson.title }}" class="form-control" placeholder="Название урока">
+        </div>
+        <div class="col-12">
+            <textarea name="content" class="form-control" rows="8" placeholder="Содержимое урока">{{ lesson.content }}</textarea>
+        </div>
+        {% include "courses/_lesson_test_form.html" %}
+        <div class="col-12 d-flex gap-2 flex-wrap">
+            <button class="btn-pill btn-brand">Сохранить</button>
+            <a href="{% url 'course_detail' lesson.course.id %}" class="btn-pill btn-soft">Отмена</a>
+        </div>
+    </form>
+</section>
+
+{% endblock %}

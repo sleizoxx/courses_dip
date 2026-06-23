@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="hero-panel home-hero-panel">
+    <div class="hero-grid">
+        <div class="hero-copy home-hero-copy">
+            <div class="hero-badge">ООО «РесурсПлюс»</div>
+            <h1>Английский для менеджеров</h1>
+            <p class="hero-lead">
+                Рабочий английский для переписки, переговоров и общения с иностранными клиентами.
+            </p>
+            <div class="action-row mt-4">
+                {% if user.is_authenticated and is_teacher %}
+                    <a href="{% url 'teacher_courses_list' %}" class="btn-pill btn-brand">Управлять курсами</a>
+                {% elif user.is_authenticated %}
+                    <a href="#courses-list" class="btn-pill btn-brand">Открыть курсы</a>
+                {% else %}
+                    <a href="{% url 'register' %}" class="btn-pill btn-brand">Получить доступ</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="hero-art">
+            <div class="hero-points hero-points-side">
+                <div class="hero-point">
+                    <strong>Деловая переписка</strong>
+                    <span>Письма и ответы на запросы.</span>
+                </div>
+                <div class="hero-point">
+                    <strong>Профессиональные диалоги</strong>
+                    <span>Звонки, уточнения и согласования.</span>
+                </div>
+                <div class="hero-point">
+                    <strong>Понятный прогресс</strong>
+                    <span>Короткие уроки и тесты.</span>
+                </div>
+            </div>
+            <div class="hero-aside-card">
+                <h3>Для кого портал</h3>
+                <p class="mb-0">
+                    Для менеджеров и специалистов ООО «РесурсПлюс», которым нужен английский для работы с клиентами.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="content-panel mt-4" id="courses-list">
+    <div class="page-head">
+        <div>
+            <h2>Доступные курсы</h2>
+            <p class="page-subtitle">
+                Каталог курсов по рабочему английскому для сотрудников ООО «РесурсПлюс»:
+                от базовой переписки до общения с иностранными заказчиками.
+            </p>
+        </div>
+        {% if is_teacher %}
+            <a href="{% url 'teacher_courses_list' %}" class="btn-pill btn-soft">Мои курсы</a>
+        {% endif %}
+    </div>
+
+    <div class="course-grid">
+        {% for course in courses %}
+            <article class="course-card">
+                <div class="course-card-media">
+                    {% if course.image %}
+                        <img src="{{ course.image.url }}" alt="{{ course.title }}">
+                    {% endif %}
+                </div>
+
+                <div class="course-card-body">
+                    <h3 class="course-card-title">{{ course.title }}</h3>
+                    <p class="course-card-text mb-0">{{ course.description|truncatechars:110 }}</p>
+
+                    <div class="action-row">
+                        {% if user.is_authenticated %}
+                            {% if course.id in user_courses or course.id in teacher_courses_ids %}
+                                <a href="{% url 'course_detail' course.id %}" class="btn-pill btn-brand">Открыть курс</a>
+                                <span class="badge-soft">{{ course.completed_lessons }} / {{ course.total_lessons }} уроков</span>
+                            {% else %}
+                                <form method="post" action="{% url 'enroll_course' course.id %}" class="m-0">
+                                    {% csrf_token %}
+                                    <button class="btn-pill btn-soft">Записаться</button>
+                                </form>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'login' %}" class="btn-pill btn-brand">Войти в портал</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+        {% empty %}
+            <div class="muted-copy">Курсы пока не добавлены.</div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

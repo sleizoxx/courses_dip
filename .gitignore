@@ -1,0 +1,9 @@
+.DS_Store
+*.py[cod]
+*.sqlite3
+data_backup_*.json
+
+__pycache__/
+media/
+staticfiles/
+venv/

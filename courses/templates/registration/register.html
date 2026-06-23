@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="hero-panel">
+    <div class="auth-layout">
+        <div class="auth-aside">
+            <div class="badge-soft mb-3">Подключение сотрудника</div>
+            <h2>Регистрация в корпоративном портале</h2>
+            <p class="mb-0">
+                Создайте учётную запись, заполните профиль и сразу переходите к курсам английского для рабочих задач и клиентской коммуникации.
+            </p>
+        </div>
+
+        <div class="auth-box">
+            <div class="auth-card">
+                <h2 class="mb-4 text-center">Регистрация</h2>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if error %}
+                        <div class="alert alert-danger">{{ error }}</div>
+                    {% endif %}
+
+                    <input name="username" placeholder="Логин" class="form-control mb-3" value="{{ username|default:'' }}">
+                    <input name="first_name" placeholder="Имя" class="form-control mb-3" value="{{ first_name|default:'' }}">
+                    <input name="last_name" placeholder="Фамилия" class="form-control mb-3" value="{{ last_name|default:'' }}">
+                    <input type="number" name="age" placeholder="Возраст" class="form-control mb-3" value="{{ age|default:'' }}">
+                    <input type="password" name="password" placeholder="Пароль" class="form-control mb-3">
+
+                    <button class="btn-pill btn-brand w-100">Зарегистрироваться</button>
+                </form>
+
+                <p class="mt-3 mb-0 text-center">
+                    Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

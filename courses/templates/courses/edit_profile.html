@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="form-panel">
+    <div class="page-head">
+        <div>
+            <h1>Редактирование профиля</h1>
+            <p class="page-subtitle">Обновите личные данные, уровень английского и фотографию для учебного портала компании.</p>
+        </div>
+        <a href="{% url 'profile' %}" class="btn-pill btn-soft">Назад к профилю</a>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="row g-3">
+        {% csrf_token %}
+
+        <div class="col-md-6">
+            <input
+                type="text"
+                name="first_name"
+                placeholder="Имя"
+                class="form-control"
+                value="{{ request.user.first_name }}"
+            >
+        </div>
+
+        <div class="col-md-6">
+            <input
+                type="text"
+                name="last_name"
+                placeholder="Фамилия"
+                class="form-control"
+                value="{{ request.user.last_name }}"
+            >
+        </div>
+
+        <div class="col-md-6">
+            <input
+                type="number"
+                name="age"
+                placeholder="Возраст"
+                class="form-control"
+                value="{{ profile.age|default:'' }}"
+            >
+        </div>
+
+        <div class="col-md-6">
+            <select name="english_level" class="form-select">
+                {% for value, label in english_levels %}
+                    <option value="{{ value }}" {% if profile.english_level == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-12">
+            <input type="file" name="photo" class="form-control">
+        </div>
+
+        <div class="col-12 d-flex gap-2 flex-wrap">
+            <button class="btn-pill btn-brand">Сохранить</button>
+            <a href="{% url 'profile' %}" class="btn-pill btn-soft">Отмена</a>
+        </div>
+    </form>
+</section>
+
+{% endblock %}
